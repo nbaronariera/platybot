@@ -1,0 +1,9 @@
+services:
+  platybot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /app/data/platybot.db
+    volumes:
+      - ./data:/app/data
