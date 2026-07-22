@@ -13,15 +13,23 @@ export interface Action {
   created_at: number;
 }
 
-// Registra (o reemplaza) la acción del jugador para el turno actual.
+// Registra la acción del jugador para el turno actual. Por defecto reemplaza; con append=true
+// concatena a la existente (permite acciones más largas que el tope de una opción de slash).
 export function recordAction(
   db: DB,
   playerId: string,
   playerName: string,
   playerRole: string,
   body: string,
+  append = false,
 ): number {
   const { current_turn } = getTurnState(db);
+  if (append) {
+    const existing = db
+      .prepare("SELECT body FROM actions WHERE turn = ? AND player_id = ?")
+      .get(current_turn, playerId) as { body: string } | undefined;
+    if (existing) body = existing.body + "\n\n" + body;
+  }
   db.prepare(
     "INSERT INTO actions (turn, player_id, player_name, player_role, body, created_at) " +
       "VALUES (?, ?, ?, ?, ?, ?) " +
@@ -29,6 +37,13 @@ export function recordAction(
       "player_role = excluded.player_role, body = excluded.body, created_at = excluded.created_at",
   ).run(current_turn, playerId, playerName, playerRole, body, Date.now());
   return current_turn;
+}
+
+// Todas las acciones de un turno, con cuerpo completo, agrupadas por rol.
+export function listActions(db: DB, turn: number): Action[] {
+  return db
+    .prepare("SELECT * FROM actions WHERE turn = ? ORDER BY player_role, created_at")
+    .all(turn) as Action[];
 }
 
 export function submittersOfTurn(db: DB, turn: number): { player_id: string; player_name: string }[] {

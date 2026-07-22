@@ -5,6 +5,7 @@ import { queue } from "./queue.js";
 import { schedule } from "./schedule.js";
 import { passTurnCmd } from "./turn.js";
 import { action } from "./action.js";
+import { actions } from "./actions.js";
 import { broadcastCmd } from "./broadcast.js";
 import { statusCmd } from "./status.js";
 import { deadline } from "./deadline.js";
@@ -27,6 +28,7 @@ export const commands: Command[] = [
   schedule,
   passTurnCmd,
   action,
+  actions,
   broadcastCmd,
   statusCmd,
   deadline,
